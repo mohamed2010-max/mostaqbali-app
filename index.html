@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة مستقبلي التعليمية</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-main: #0b0f19;
+            --bg-card: #151d30;
+            --accent-blue: #00d2ff;
+            --accent-green: #00e676;
+            --text-main: #ffffff;
+            --text-muted: #8a99ad;
+            --danger: #ff5252;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* شاشة تسجيل الدخول الإجباري */
+        #auth-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--bg-main);
+            display: flex; justify-content: center; align-items: center;
+            z-index: 9999;
+        }
+
+        .auth-box {
+            background: var(--bg-card);
+            padding: 40px;
+            border-radius: 12px;
+            border: 1px solid var(--accent-blue);
+            width: 100%; max-width: 400px;
+            text-align: center;
+        }
+
+        /* الهيكل الرئيسي للمنصة */
+        #app-layout {
+            display: none; /* يظهر بعد تسجيل الدخول */
+            width: 100%;
+            display: flex;
+        }
+
+        /* القائمة الجانبية */
+        sidebar {
+            width: 260px;
+            background: var(--bg-card);
+            border-left: 1px solid #202b42;
+            padding: 20px;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--accent-blue);
+            margin-bottom: 40px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-links { list-style: none; }
+        .nav-links li {
+            padding: 15px;
+            cursor: pointer;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .nav-links li:hover, .nav-links li.active {
+            background: rgba(0, 210, 255, 0.1);
+            color: var(--accent-blue);
+        }
+
+        /* المحتوى الرئيسي */
+        main {
+            flex: 1;
+            padding: 40px;
+            overflow-y: auto;
+        }
+
+        .section { display: none; }
+        .section.active { display: block; }
+
+        h2 {
+            border-right: 4px solid var(--accent-green);
+            padding-right: 15px;
+            margin-bottom: 30px;
+        }
+
+        /* الأزرار والمدخلات */
+        .btn {
+            background: var(--accent-blue);
+            color: #000; font-weight: bold;
+            padding: 10px 20px; border: none;
+            border-radius: 6px; cursor: pointer;
+            transition: 0.3s;
+        }
+        .btn-green { background: var(--accent-green); color: #000; }
+        .btn:hover { opacity: 0.9; transform: translateY(-2px); }
+
+        input, select {
+            width: 100%; padding: 12px;
+            background: #1e293b; border: 1px solid #334155;
+            color: white; border-radius: 6px; margin-bottom: 15px;
+        }
+
+        /* شبكة البطاقات (المواد والفيديوهات) */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px; margin-top: 20px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid #202b42;
+            border-radius: 10px; padding: 20px;
+            position: relative;
+        }
+
+        /* جداول التحكم للمشرف */
+        table {
+            width: 100%; border-collapse: collapse; margin-top: 20px;
+        }
+        th, td {
+            padding: 15px; text-align: right;
+            border-bottom: 1px solid #202b42;
+        }
+        th { background: #1a2438; color: var(--accent-blue); }
+
+        /* الأجنحة العائمة (Modals) */
+        .modal {
+            position: fixed; top:0; left:0; width:100%; height:100%;
+            background: rgba(0,0,0,0.8); display: none;
+            justify-content: center; align-items: center; z-index: 1000;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="auth-screen">
+        <div class="auth-box">
+            <h2 style="border:none; color:var(--accent-blue)">منصة مستقبلي</h2>
+            <p style="color:var(--text-muted); margin-bottom:20px">تسجيل الدخول للمتابعة</p>
+            <input type="email" id="auth-email" placeholder="البريد الإلكتروني">
+            <input type="password" id="auth-pass" placeholder="كلمة المرور">
+            <button class="btn" style="width:100%" onclick="app.login()">دخول آمن</button>
+        </div>
+    </div>
+
+    <div id="app-layout">
+        <sidebar>
+            <div class="logo"><i class="fas fa-graduation-cap"></i> مستقبلي</div>
+            <ul class="nav-links">
+                <li class="active" onclick="app.switchSection('subjects')"><i class="fas fa-book"></i> المواد الدراسية</li>
+                <li onclick="app.switchSection('library')"><i class="fas fa-video"></i> المكتبة المرئية</li>
+                <li onclick="app.switchSection('drive')"><i class="fas fa-cloud-upload-alt"></i> المستندات (Drive)</li>
+                <li onclick="app.switchSection('exams')"><i class="fas fa-file-alt"></i> الاختبارات</li>
+                <li id="admin-link" onclick="app.switchSection('admin')" style="display:none; color:var(--accent-green)">
+                    <i class="fas fa-user-shield"></i> لوحة التحكم
+                </li>
+            </ul>
+        </sidebar>
+
+        <main>
+            <section id="subjects" class="section active">
+                <div style="display:flex; justify-content:space-between">
+                    <h2>المواد الدراسية</h2>
+                    <button class="btn admin-only" onclick="app.openModal('subject-modal')">إضافة مادة +</button>
+                </div>
+                <div class="grid" id="subjects-grid"></div>
+            </section>
+
+            <section id="library" class="section">
+                <div style="display:flex; justify-content:space-between">
+                    <h2>المكتبة المرئية (YouTube)</h2>
+                    <button class="btn btn-green admin-only" onclick="app.openModal('video-modal')">إضافة فيديو +</button>
+                </div>
+                <div class="grid" id="videos-grid"></div>
+            </section>
+
+            <section id="drive" class="section">
+                <h2>مخزن الملفات السحابي</h2>
+                <div id="upload-zone" style="display:none; border:2px dashed var(--accent-blue); padding:30px; text-align:center; border-radius:8px">
+                    <input type="file" id="drive-file" style="display:none" onchange="app.uploadToDrive(this)">
+                    <button class="btn" onclick="document.getElementById('drive-file').click()">اختر ملفاً لرفعه إلى Google Drive</button>
+                </div>
+                <div class="grid" id="files-grid" style="margin-top:20px"></div>
+            </section>
+
+            <section id="exams" class="section">
+                <div style="display:flex; justify-content:space-between">
+                    <h2>وحدة الاختبارات والتقييم</h2>
+                    <button class="btn admin-only" onclick="app.openModal('exam-modal')">إنشاء اختبار جديد</button>
+                </div>
+                <div id="exams-container" style="margin-top:20px"></div>
+            </section>
+
+            <section id="admin" class="section">
+                <h2>لوحة تحكم الإدارة وصلاحيات المستخدمين</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>المستخدم</th>
+                            <th>البريد الإلكتروني</th>
+                            <th>الحالة</th>
+                            <th>رفع الملفات</th>
+                            <th>التعليقات</th>
+                            <th>الدور</th>
+                            <th>إجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="users-table-body"></tbody>
+                </table>
+            </section>
+        </main>
+    </div>
+
+    <div id="subject-modal" class="modal">
+        <div class="auth-box">
+            <h3>إضافة / تعديل مادة</h3><br>
+            <input type="text" id="sub-name" placeholder="اسم المادة">
+            <button class="btn" onclick="app.saveSubject()">حفظ</button>
+            <button class="btn btn-green" onclick="app.closeModal('subject-modal')">إلغاء</button>
+        </div>
+    </div>
+
+    <div id="video-modal" class="modal">
+        <div class="auth-box">
+            <h3>إضافة فيديو من YouTube</h3><br>
+            <input type="text" id="vid-title" placeholder="عنوان الفيديو">
+            <input type="text" id="vid-url" placeholder="رابط الـ Embed أو المعرّف">
+            <button class="btn" onclick="app.saveVideo()">نشر</button>
+            <button class="btn btn-green" onclick="app.closeModal('video-modal')">إلغاء</button>
+        </div>
+    </div>
+
+    <div id="exam-modal" class="modal">
+        <div class="auth-box" style="max-width:500px">
+            <h3>إنشاء اختبار جديد</h3><br>
+            <input type="text" id="exam-title" placeholder="عنوان الاختبار">
+            <input type="text" id="exam-q" placeholder="السؤال">
+            <input type="text" id="exam-a" placeholder="الخيار الأول الصحيح">
+            <input type="text" id="exam-b" placeholder="الخيار الثاني">
+            <button class="btn" onclick="app.saveExam()">إنشاء</button>
+            <button class="btn btn-green" onclick="app.closeModal('exam-modal')">إلغاء</button>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
